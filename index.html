@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hasta que la distancia nos devuelva los abrazos</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: radial-gradient(circle at 50% 40%, #243447 0%, #141c26 70%, #0b1118 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 10px 90px;
+    overflow-x: hidden;
+  }
+
+  .heart {
+    position: fixed;
+    color: rgba(255, 182, 193, 0.3);
+    animation: floatUp linear infinite;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(105vh) scale(0.6) rotate(0deg); opacity: 0; }
+    12% { opacity: 1; }
+    100% { transform: translateY(-12vh) scale(1.2) rotate(25deg); opacity: 0; }
+  }
+
+  .scene {
+    perspective: 2600px;
+    perspective-origin: 50% 50%;
+    z-index: 1;
+  }
+
+  .book {
+    position: relative;
+    width: 92vw;
+    max-width: 430px;
+    height: 82vh;
+    max-height: 640px;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease;
+  }
+
+  .book::after {
+    content: "";
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: -18px;
+    height: 26px;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.55), transparent 70%);
+    filter: blur(6px);
+    transform: translateZ(-30px);
+  }
+
+  /* PÁGINA: el lomo está a la DERECHA (libro que se abre hacia la izquierda) */
+  .page {
+    position: absolute;
+    inset: 0;
+    background: #fdf8f0;
+    border-radius: 12px 4px 4px 12px; /* esquina redondeada a la izquierda (borde exterior) */
+    padding: 34px 28px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    /* El origen de giro está en el LADO DERECHO (el lomo) */
+    transform-origin: right center;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(.25,.8,.35,1), opacity 0.6s ease 0.25s;
+    backface-visibility: hidden;
+    border-right: 4px solid #d4af37; /* lomo dorado a la derecha */
+  }
+
+  /* Sombra del lomo (lado derecho) */
+  .page::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; right: 0;
+    width: 26px;
+    background: linear-gradient(to left, rgba(0,0,0,0.16), rgba(0,0,0,0.02), transparent);
+    pointer-events: none;
+  }
+
+  /* Página girada: gira HACIA LA IZQUIERDA (como libro real) */
+  .page.turned {
+    transform: rotateY(178deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .page::-webkit-scrollbar { width: 5px; }
+  .page::-webkit-scrollbar-thumb { background: #c9a96e; border-radius: 10px; }
+
+  .portada {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(160deg, #fdf8f0 0%, #f3e9d8 100%);
+  }
+  .portada img {
+    width: 82%;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    margin-bottom: 18px;
+    border: 3px solid #d4af37;
+  }
+  .portada h1 {
+    color: #1a2a3a;
+    font-size: 1.12em;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+    font-style: italic;
+  }
+  .portada .autor {
+    color: #8d6e63;
+    font-size: 0.9em;
+    margin-top: 6px;
+  }
+  .portada .para {
+    color: #c0392b;
+    font-size: 1.05em;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+
+  .indice h2 {
+    color: #1a2a3a;
+    text-align: center;
+    margin-bottom: 14px;
+    font-size: 1.25em;
+  }
+  .indice ol { list-style: none; padding: 0; }
+  .indice li {
+    padding: 6px 8px;
+    color: #2c3e50;
+    font-size: 0.82em;
+    border-bottom: 1px dashed #d4af37;
+    cursor: pointer;
+    transition: background 0.25s, padding-left 0.25s;
+  }
+  .indice li:hover { background: #f3e9d8; padding-left: 14px; }
+
+  .poema h2 {
+    color: #1a2a3a;
+    font-size: 1.08em;
+    margin-bottom: 14px;
+    text-align: center;
+    border-bottom: 2px solid #d4af37;
+    padding-bottom: 8px;
+    line-height: 1.35;
+  }
+  .poema p {
+    color: #3e2723;
+    line-height: 1.9;
+    font-size: 0.88em;
+    text-align: justify;
+    white-space: pre-line;
+  }
+
+  .final {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .final h2 { color: #1a2a3a; font-size: 1.3em; margin-bottom: 16px; }
+  .final p { color: #5d4037; font-size: 0.95em; line-height: 1.9; }
+  .final .firma {
+    margin-top: 20px;
+    color: #c0392b;
+    font-style: italic;
+    font-size: 1.05em;
+  }
+
+  .controls {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 20;
+  }
+  .controls button {
+    padding: 11px 22px;
+    border: none;
+    border-radius: 30px;
+    background: #1a2a3a;
+    color: #fdf8f0;
+    font-family: inherit;
+    font-size: 0.88em;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    transition: all 0.25s;
+  }
+  .controls button:hover:not(:disabled) {
+    background: #d4af37;
+    color: #1a2a3a;
+    transform: translateY(-2px);
+  }
+  .controls button:disabled { background: #555; color: #999; cursor: default; }
+  .contador {
+    color: #d4af37;
+    font-size: 0.8em;
+    min-width: 56px;
+    text-align: center;
+    font-style: italic;
+  }
+
+  @media (max-width: 520px) {
+    .book { height: 78vh; }
+    .page { padding: 26px 18px; }
+    .poema p { font-size: 0.85em; line-height: 1.8; }
+    .portada img { width: 88%; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="scene">
+    <div class="book" id="book">
+
+      <!-- PORTADA -->
+      <div class="page portada" id="page0">
+        <img src="https://aniyuki.com/wp-content/uploads/2022/02/aniyuki-black-and-white-anime-couple-pictures-124-1024x679-1-1024x1012.jpg" alt="Nosotros 💙">
+        <h1>Hasta que la distancia nos devuelva los abrazos que no podemos darnos ahora</h1>
+        <p class="para">Para Mi Sara 💙</p>
+        <p class="autor">de Jahir</p>
+      </div>
+
+      <!-- ÍNDICE -->
+      <div class="page indice" id="page1">
+        <h2>Índice</h2>
+        <ol>
+          <li data-go="2">I. Lo peor somos tú y yo</li>
+          <li data-go="3">II. Nuestro refugio entre los escombros</li>
+          <li data-go="4">III. El hechizo de tu sonrisa</li>
+          <li data-go="5">IV. Para el mundo eres mi novia, para mí eres mi mundo</li>
+          <li data-go="6">V. La distancia solo hace que te desee más</li>
+          <li data-go="7">VI. La estrella de mi noche más oscura</li>
+          <li data-go="8">VII. No soy tu primer amor, quiero ser quien se quede</li>
+          <li data-go="9">VIII. Cada fibra de mi ser te pertenece</li>
+          <li data-go="10">IX. No puedo cambiar lo que nos hicieron</li>
+          <li data-go="11">X. La luz que me devuelve la tranquilidad</li>
+          <li data-go="12">XI. Decirte que te amo no es suficiente</li>
+          <li data-go="13">XII. Nuestro destino es estar juntos</li>
+          <li data-go="14">XIII. Si amarte fuera un pecado</li>
+          <li data-go="15">XIV. Un futuro donde estés tú</li>
+          <li data-go="16">XV. Un amor de pendejos</li>
+          <li data-go="17">XVI. Aunque estés lejos, sigues siendo mi todo</li>
+          <li data-go="18">XVII. Mil veces te amo y ninguna es suficiente</li>
+          <li data-go="19">XVIII. El mejor regalo es tu amor</li>
+          <li data-go="20">XIX. Mi estrella, ilumina mi oscuridad</li>
+        </ol>
+      </div>
+
+      <!-- POEMA 1 -->
+      <div class="page poema">
+        <h2>I. Lo peor somos tú y yo</h2>
+        <p>Dicen que el amor llega para salvar, pero nosotros llegamos rotos. Tú con el peso de las despedidas, yo con el eco de las promesas incumplidas. Aprendimos a sonreír mientras dolía, a fingir que el corazón no guardaba grietas. Y, aun así, nos encontramos. No para curarnos de un día para otro, ni para borrar el pasado, sino para sostenernos cuando las heridas volvieran a abrirse. En tus silencios encontré descanso. En mis abrazos encontraste un lugar donde ya no era necesario esconder el miedo. No somos un cuento perfecto. Somos dos personas que conocieron el dolor y decidieron no convertirlo en un muro, sino en un puente para llegar el uno al otro. Tal vez el mundo siempre vea nuestras cicatrices antes que nuestras sonrisas. Tal vez nunca dejemos de cargar el peso de lo que vivimos. Pero si existe un hogar para dos almas cansadas, sé que está entre tus manos y las mías. Lo peor somos tú y yo... y eso es lo que más amo de nosotros. 💙</p>
+      </div>
+
+      <!-- POEMA 2 -->
+      <div class="page poema">
+        <h2>II. Nuestro refugio entre los escombros</h2>
+        <p>Si algún día vuelven las sombras y el pasado intenta recordarnos todo aquello que nos hizo daño, quiero que recuerdes que no tienes que enfrentarlo a solas. No prometo tener todas las respuestas ni saber cómo borrar cada tristeza, pero sí puedo prometerte que no voy a salir corriendo cuando las cosas se pongan difíciles. Quiero estar cuando sonrías sin motivo y también cuando no encuentres fuerzas para hacerlo. Quiero escucharte, incluso cuando no sepas cómo explicar lo que sientes, y abrazarte cuando las palabras ya no alcancen. Nosotros sabemos lo que significa reconstruirse después de haber perdido tanto, y quizá por eso nuestro amor se siente tan especial: porque no nació de la perfección, sino de dos personas que decidieron quedarse. No quiero que tengas que fingir fortaleza conmigo. Puedes descansar, llorar, equivocarte y volver a intentarlo. Yo también tengo mis propios escombros, pero quiero que aprendamos a construir algo bonito entre los dos. Y si alguna vez el mundo vuelve a derrumbarse, buscaré tu mano entre todo el desastre, porque incluso allí seguiré eligiéndote. No somos lo que nos rompió; somos lo que estamos construyendo juntos. 💙</p>
+      </div>
+
+      <!-- POEMA 3 -->
+      <div class="page poema">
+        <h2>III. El hechizo de tu sonrisa</h2>
+        <p>No sé qué clase de magia escondes en esa sonrisa, pero tiene algo que ninguna explicación podría describir. Basta con imaginarla para que mis días parezcan menos pesados y mis pensamientos encuentren un lugar tranquilo donde descansar. A veces me sorprendo sonriendo frente al teléfono, solamente porque recuerdo alguna tontería tuya o porque vuelvo a escuchar uno de tus audios. Es increíble cómo alguien puede cambiar tanto el ánimo de otra persona sin siquiera estar a su lado. Si pudiera pedirte algo, sería que nunca pierdas esa manera tan tuya de sonreír, incluso cuando la vida intente darte razones para lo contrario. Quiero ser parte de los motivos por los que tus ojos brillan, de esas pequeñas alegrías que aparecen sin avisar y hacen que todo valga un poquito más la pena. No necesito que seas feliz todo el tiempo, porque sé que también tienes días difíciles; solamente quiero acompañarte en ellos y recordarte lo maravillosa que eres. Y si algún día olvidas lo especial que es tu sonrisa, déjame recordártelo todas las veces que haga falta. Porque de todos los hechizos que existen, el tuyo es el único del que jamás quisiera despertar. ✨</p>
+      </div>
+
+      <!-- POEMA 4 -->
+      <div class="page poema">
+        <h2>IV. Para el mundo eres mi novia, para mí eres mi mundo</h2>
+        <p>Para el mundo quizá solo eres mi novia, una persona más entre millones, pero para mí eres muchísimo más que eso. Eres esa notificación que espero con una sonrisa, esa voz que quisiera escuchar al terminar el día y ese pensamiento bonito que aparece incluso cuando estoy ocupado. No sé cómo explicarte que, aunque todavía nos separen kilómetros, has conseguido estar presente en tantos momentos de mi vida. Estás en las canciones que escucho, en las cosas que quiero contarte y en cada pequeño plan que imagino para el futuro. A veces quisiera detener el tiempo, atravesar la pantalla y aparecer frente a ti solamente para abrazarte, acariciarte el cabello y decirte cuánto te amo sin tener que depender de un mensaje. Pero mientras llega ese día, seguiré encontrando maneras de hacerte sentir querida, incluso desde aquí. No quiero que seas solamente una parte bonita de mi vida; quiero construir una vida en la que podamos compartirlo todo, desde los días extraordinarios hasta las tardes más aburridas. Porque no importa cuántas personas existan en este mundo: entre todas ellas, mi corazón encontró su lugar en ti. Para el mundo eres mi novia, pero para mí eres ese mundo al que siempre quiero volver. 🌎💙</p>
+      </div>
+
+      <!-- POEMA 5 -->
+      <div class="page poema">
+        <h2>V. La distancia solo hace que te desee más</h2>
+        <p>A veces la distancia es bastante injusta. Me gustaría poder acercarme a ti cuando te extraño, abrazarte cuando tienes un día difícil o darte un beso sin tener que imaginar cómo sería. Por ahora nos toca conformarnos con mensajes, audios y esas pequeñas conversaciones que terminan convirtiéndose en los mejores momentos de mi día. Y aunque agradezco cada segundo que puedo compartir contigo, no voy a mentir: hay veces en las que quisiera que el teléfono dejara de ser nuestro único punto de encuentro. Quiero escuchar tu risa estando a tu lado, mirarte a los ojos mientras me cuentas cualquier tontería y descubrir cómo se siente tenerte entre mis brazos después de tanto esperarlo. Lo curioso es que, en lugar de hacer que mis sentimientos disminuyan, cada día que pasa consigue que te desee un poquito más. No porque me falte algo en mi vida, sino porque he encontrado en ti a alguien con quien quiero compartirla. Así que seguiremos contando los días, acumulando conversaciones y guardando todos esos abrazos que todavía nos debemos. Porque llegará un momento en el que ya no tendremos que despedirnos a través de una pantalla. Y ese día, amor mío, pienso abrazarte como si quisiera recuperar cada segundo que estuvimos lejos. ❤️</p>
+      </div>
+
+      <!-- POEMA 6 -->
+      <div class="page poema">
+        <h2>VI. La estrella de mi noche más oscura</h2>
+        <p>Hay noches en las que los pensamientos pesan más de lo que deberían y hasta las cosas más pequeñas parecen difíciles de soportar. No siempre sé cómo explicar lo que pasa por mi cabeza, pero entonces apareces tú, con un mensaje, un audio o alguna de esas palabras tuyas que consiguen tranquilizarme sin que te des cuenta. Quizá no sabes cuánto significan esos pequeños gestos para mí, pero muchas veces han sido suficientes para hacer que una noche complicada termine con una sonrisa. No eres responsable de iluminar todos mis días ni quiero que sientas que debes cargar con mis tristezas; simplemente quiero que sepas que tu presencia tiene algo especial. Me haces sentir acompañado incluso cuando estamos lejos, y eso es algo que no encuentro fácilmente en cualquier persona. También quiero ser esa compañía para ti, esa voz que puedas buscar cuando el mundo se vuelva demasiado ruidoso y ese abrazo que algún día pueda ofrecerte sin límites ni pantallas de por medio. Si la vida vuelve a apagar las luces, no tendremos que fingir que no existe oscuridad; podremos atravesarla juntos, paso a paso. Porque incluso en mi noche más oscura, hay una estrella que consigue hacerme mirar hacia arriba y recordar que todavía existen cosas hermosas. Esa estrella eres tú. 🌟</p>
+      </div>
+
+      <!-- POEMA 7 -->
+      <div class="page poema">
+        <h2>VII. No soy tu primer amor, quiero ser quien se quede</h2>
+        <p>Sé que no soy tu primer amor, que antes de mí existieron otras personas, otras historias y momentos que dejaron huellas en tu corazón. No quiero competir con tu pasado ni pedirte que olvides aquello que alguna vez significó algo para ti. Tampoco necesito ser el primero en cada cosa que vivas, porque lo que realmente deseo es tener la oportunidad de ser alguien que haga las cosas de una manera diferente. Quiero conocerte incluso en esos días en los que ni tú misma sabes qué necesitas, aprender tus silencios, celebrar tus pequeñas victorias y acompañarte cuando las cosas no salgan como esperabas. No quiero prometerte una vida sin problemas, porque sería mentirte; quiero ofrecerte una relación en la que podamos hablar, equivocarnos, aprender y volver a elegirnos. Deseo que conmigo no tengas que preguntarte constantemente si eres suficiente, si mereces cariño o si mañana seguiré aquí. Quiero demostrártelo con paciencia, con detalles y con cada decisión que tome a tu lado. No puedo cambiar las personas que estuvieron antes de mí, pero sí puedo cuidar lo que estamos construyendo ahora. No quiero ser solamente otro recuerdo en tu historia; quiero ser esa persona que, con el paso del tiempo, todavía tenga tu mano entre las suyas. No seré tu primer amor, pero quiero ser quien te demuestre que también existen amores que se quedan. 💙</p>
+      </div>
+
+      <!-- POEMA 8 -->
+      <div class="page poema">
+        <h2>VIII. Cada fibra de mi ser te pertenece</h2>
+        <p>No sé en qué momento empezaste a ocupar tantos rincones de mi vida, pero ahora te encuentro en pensamientos que ni siquiera sabía que podían llevar tu nombre. Estás en mis ganas de compartir cualquier tontería, en las canciones que me recuerdan a ti y en esa necesidad de contarte cómo estuvo mi día, aunque no haya sucedido nada extraordinario. Cuando digo que cada fibra de mi ser te pertenece, no hablo de posesión ni de que debamos dejar de ser nosotros mismos. Hablo de esa manera tan bonita en la que he decidido entregarte una parte de mí, libremente, sin dejar de ser quien soy. Quiero que tengas mi cariño, mi confianza, mis palabras sinceras y todas esas pequeñas cosas que normalmente guardaría para mí. También quiero que conserves tu libertad, tus sueños y tu esencia, porque enamorarme de ti significa querer que sigas siendo tú. Aunque ahora haya kilómetros entre nosotros, siento que compartimos algo que no depende de la distancia: las ganas de estar, de cuidarnos y de construir algo verdadero. Ojalá algún día pueda decirte todo esto mientras te abrazo y no a través de una pantalla. Hasta entonces, quiero que sepas que mi corazón te ha elegido, y que cada día vuelvo a elegirte. No porque me pertenezcas, sino porque, pudiendo caminar hacia cualquier lugar, quiero hacerlo contigo. ❤️</p>
+      </div>
+
+      <!-- POEMA 9 -->
+      <div class="page poema">
+        <h2>IX. No puedo cambiar lo que nos hicieron</h2>
+        <p>Ojalá pudiera regresar al pasado y encontrar a esas versiones de nosotros que tuvieron que aprender a ser fuertes cuando lo único que necesitaban era un poco de cariño. Me gustaría abrazarlas y decirles que no merecían muchas de las cosas que les hicieron sentir, que no estaban pidiendo demasiado por querer ser amadas de una manera bonita. Pero no puedo cambiar lo que ocurrió, ni borrar las heridas que cada uno lleva consigo. Lo único que puedo hacer es estar aquí, en nuestro presente, intentando que nuestra historia sea diferente. No quiero convertir nuestro amor en una obligación de sanar ni hacerte sentir que debes estar bien para merecerme. Puedes tener miedo, puedes recordar, puedes necesitar tiempo; no voy a juzgarte por eso. Quiero aprender a quererte de una manera que no te haga dudar de tu valor, así como espero que podamos construir un lugar donde ambos nos sintamos seguros. No somos responsables de lo que otras personas hicieron con nuestros corazones, pero sí podemos decidir qué hacemos con ellos ahora. Y yo quiero cuidarlos, el tuyo y el mío, con paciencia y honestidad. Tal vez no podamos cambiar nuestras historias anteriores, pero podemos escribir una nueva donde el cariño no duela y quedarse no sea una promesa vacía. 💙</p>
+      </div>
+
+      <!-- POEMA 10 -->
+      <div class="page poema">
+        <h2>X. La luz que me devuelve la tranquilidad</h2>
+        <p>Hay algo en ti que consigue tranquilizarme incluso en los días en los que siento que todo está fuera de lugar. A veces basta con ver tu nombre aparecer en mi pantalla para que mi ánimo cambie, como si por un instante el mundo dejara de exigirme tantas cosas. Me gusta escucharte hablar, incluso cuando no tienes nada importante que contarme, porque tu voz tiene esa manera tan especial de hacerme sentir cerca de ti. Quizá para ti solo sea un mensaje cualquiera o un audio grabado en medio de tus actividades, pero para mí puede convertirse en el momento más bonito del día. No necesito que siempre tengas las palabras correctas ni que estés disponible a cada instante; quiero que seas tú, con tus días buenos y tus días complicados. Y también quiero que encuentres en mí esa tranquilidad que tantas veces me regalas sin darte cuenta. Quiero escucharte cuando necesites desahogarte, acompañarte cuando estés cansada y recordarte que no tienes que resolverlo todo sola. Mientras llega el día en que pueda abrazarte de verdad, seguiré encontrando pequeños refugios en tu voz y en tus palabras. Porque entre tantas cosas que podrían darme tranquilidad, mi corazón ha encontrado una de las más bonitas: saber que existes y que puedo compartir mi vida contigo. ✨</p>
+      </div>
+
+      <!-- POEMA 11 -->
+      <div class="page poema">
+        <h2>XI. Decirte que te amo no es suficiente</h2>
+        <p>Te digo que te amo, y lo digo de verdad, pero a veces siento que esas tres palabras se quedan demasiado pequeñas para todo lo que quisiera expresarte. ¿Cómo podría resumir en una frase las ganas que tengo de abrazarte, la emoción que siento cuando recibo un mensaje tuyo o la manera en que imagino nuestro futuro? ¿Cómo explicarte que me importan tus alegrías, tus preocupaciones, tus sueños y hasta esas pequeñas cosas que quizá tú consideras insignificantes? Decirte que te amo no alcanza para contarte cuánto deseo cuidarte, escucharte y acompañarte en cada etapa de tu vida. Quiero que lo descubras también en mis acciones, en la paciencia que tenga contigo, en el interés por conocerte cada día un poquito más y en las veces que decida quedarme a conversar cuando algo nos cueste. No quiero que mi amor sea solamente una palabra bonita que puedas leer en una pantalla; quiero que sea algo que puedas sentir en la forma en que te trato. Algún día podré mirarte directamente a los ojos y decírtelo mientras te sostengo entre mis brazos. Y aun así, probablemente volveré a sentir que me faltan palabras. Porque puedo repetirte que te amo miles de veces, pero ninguna frase será suficiente para contener todo lo que siento por ti. ❤️</p>
+      </div>
+
+      <!-- POEMA 12 -->
+      <div class="page poema">
+        <h2>XII. Nuestro destino es estar juntos</h2>
+        <p>Llevamos poco tiempo llamándonos novios, apenas estamos comenzando a descubrir todo lo que significa compartir una relación, y aun así hay algo que tengo muy claro: quiero seguir conociéndote. No pretendo que ya sepamos cómo será cada parte de nuestra historia ni que tengamos todas las respuestas; me emociona precisamente pensar en todo lo que todavía nos falta vivir. Quiero descubrir tus gustos, tus manías, tus sueños y esas pequeñas costumbres que solo se conocen cuando dos personas comparten mucho tiempo juntas. Quiero que tengamos nuestras propias anécdotas, nuestras bromas internas y recuerdos que algún día podamos contar sonriendo. Sé que la distancia hace que algunas cosas sean más difíciles, pero no quiero que nos robe la ilusión de lo que podemos construir. Habrá días en los que extrañarnos duela y otros en los que una simple conversación nos haga sentir que estamos a centímetros. En todos ellos quiero seguir eligiéndote, sin apresurarnos, pero sin dejar de avanzar. No sé exactamente qué nos espera, aunque sí sé qué deseo encontrar al final de cada camino: tu mano buscando la mía. Tal vez todavía nos falten muchos capítulos, pero espero que podamos escribirlos juntos. Porque no necesito conocer todo nuestro destino para saber que quiero que estés en él. 💙</p>
+      </div>
+
+      <!-- POEMA 13 -->
+      <div class="page poema">
+        <h2>XIII. Si amarte fuera un pecado</h2>
+        <p>Si amarte fuera un pecado, probablemente volvería a cometerlo una y otra vez, sin arrepentirme de haber encontrado a alguien como tú. Porque no me enamoré de una idea perfecta ni de alguien que nunca se equivoca; me enamoré de ti, de tu manera de ser, de tus ocurrencias, de tus pequeñas rarezas y hasta de esas cosas que quizá tú misma cambiarías. No quiero una versión inventada de ti, quiero conocerte tal como eres y seguir descubriendo todo lo que todavía guardas. Quiero quererte cuando estés feliz y también cuando tengas esos días en los que nada parece salir bien. No porque espere que seas perfecta, sino porque entiendo que amar también significa aceptar que somos personas y que todos tenemos momentos difíciles. Si amarte significa extrañarte cuando estamos lejos, esperar con ilusión el día de nuestro encuentro y sonreír cada vez que escucho tu voz, entonces no tengo ninguna intención de dejar de hacerlo. Que me acusen de tener el corazón demasiado enamorado, que me llamen cursi o que digan que estoy perdiendo la cabeza; no me importa. Si pudiera volver al momento en que nuestros caminos se cruzaron, volvería a acercarme a ti sin pensarlo demasiado. Y si amarte fuera un pecado, mi única confesión sería que volvería a elegirte. ❤️</p>
+      </div>
+
+      <!-- POEMA 14 -->
+      <div class="page poema">
+        <h2>XIV. Un futuro donde estés tú</h2>
+        <p>A veces me descubro imaginando cosas que todavía no hemos vivido: despertar y saber que estás a mi lado, preparar algo de comer contigo, discutir por quién elige la película o simplemente pasar una tarde sin hacer absolutamente nada. Son momentos sencillos, quizá insignificantes para cualquiera, pero para mí tienen un valor enorme porque en todos ellos estás tú. Me ilusiona pensar que algún día no tendremos que despedirnos después de una llamada ni conformarnos con imaginar cómo sería un abrazo. Quiero conocer la forma en que sonríes cuando estás feliz, cómo suena tu risa cuando algo te causa demasiada gracia y qué haces cuando estás concentrada en cualquier tontería. Quiero compartir contigo los días importantes, pero también esos días comunes que terminan convirtiéndose en recuerdos inolvidables. No sé cuánto tendremos que esperar para llegar a ese futuro, ni cuántas dificultades encontraremos en el camino, pero no quiero dejar de imaginarlo. Y tampoco quiero que sea solamente un sueño bonito: quiero que lo construyamos con paciencia, cariño y decisiones reales. Cuando pienso en lo que deseo para mi vida, no imagino una historia perfecta ni una casa llena de cosas extraordinarias. Imagino un lugar donde pueda llegar al final del día, encontrarte y sentir que estoy exactamente donde quiero estar. En todos mis planes para el futuro hay un espacio reservado para ti. 🏡💙</p>
+      </div>
+
+      <!-- POEMA 15 -->
+      <div class="page poema">
+        <h2>XV. Un amor de pendejos</h2>
+        <p>Quiero que tengamos uno de esos amores de pendejos, de los que se emocionan por un simple mensaje, se ríen por cualquier tontería y encuentran motivos para molestarse cariñosamente durante todo el día. Quiero que podamos ser cursis sin vergüenza, decirnos cosas ridículas, inventar apodos y actuar como dos adolescentes que todavía no saben cómo disimular lo enamorados que están. Me encanta imaginarte sonriendo frente al teléfono por alguna estupidez que te escribí, igual que yo sonrío cuando veo tu nombre aparecer en la pantalla. No quiero que con el tiempo perdamos esa emoción de contarnos cualquier detalle, por insignificante que parezca, ni que nos dé vergüenza demostrar cuánto nos queremos. Quiero que sigamos teniendo nuestras pequeñas locuras, nuestras bromas que nadie más entiende y esas conversaciones que empiezan con cualquier cosa y terminan convirtiéndose en horas de compañía. Porque para mí el amor también está ahí: en reírnos hasta que nos duela la cara, en extrañarnos por tonterías y en buscar cualquier excusa para decirnos que nos queremos. No necesito que nuestra relación parezca perfecta ante los demás; prefiero que sea nuestra, auténtica y llena de momentos que solo nosotros entendamos. Que nunca nos falten las ganas de ser dos pendejos enamorados, porque crecer juntos no debería significar dejar de jugar, reír y emocionarnos como al principio. 💗</p>
+      </div>
+
+      <!-- POEMA 16 -->
+      <div class="page poema">
+        <h2>XVI. Aunque estés lejos, sigues siendo mi todo</h2>
+        <p>Aunque estés lejos, quiero que sepas que no tienes que cargar con todo tú sola. No importa si tienes un día maravilloso o si sientes que el mundo se te viene encima; quiero que puedas buscarme y encontrar a alguien dispuesto a escucharte. Quizá no siempre pueda estar físicamente a tu lado, secarte las lágrimas o abrazarte cuando lo necesites, pero nunca quiero que confundas esa distancia con falta de interés. Me importan tus días, tus preocupaciones, tus pequeños logros y hasta esas cosas que a veces no te atreves a contar. Quiero celebrar contigo cuando todo salga bien y acompañarte cuando las cosas no sean tan bonitas. No pretendo tener soluciones para cada problema ni convertirme en alguien que pueda resolverte la vida; simplemente quiero caminar contigo y recordarte que no tienes que fingir que siempre puedes con todo. También quiero compartir mis días contigo, contarte mis tonterías y dejar que conozcas incluso esas partes de mí que no suelo mostrarle a cualquiera. La distancia nos impide compartir muchos abrazos, pero no tiene por qué impedirnos compartir cariño, confianza y compañía. Hasta que pueda estar frente a ti, seguiré encontrando maneras de hacerte sentir que tienes a alguien de tu lado. Porque aunque hoy nos separen kilómetros, mi corazón sigue encontrando en ti uno de sus lugares favoritos. 💙</p>
+      </div>
+
+      <!-- POEMA 17 -->
+      <div class="page poema">
+        <h2>XVII. Mil veces te amo y ninguna es suficiente</h2>
+        <p>Te diré que te amo una vez, dos veces, cien veces y todas las que hagan falta, aunque sé que ninguna de ellas será suficiente para expresar lo que realmente siento por ti. Te lo diré cuando despiertes, cuando estés por dormir, cuando hagas alguna tontería que me saque una sonrisa y también cuando no haya ninguna razón especial para hacerlo. Te lo diré porque nunca quiero que dudes de lo mucho que significas para mí. Pero tampoco quiero que mi amor se quede atrapado en esas tres palabras; quiero demostrártelo con paciencia, con detalles, con atención y con la manera en que te acompañe incluso en los días más difíciles. Quiero que puedas reconocerlo en mis acciones, en mis ganas de escucharte y en el interés que tengo por conocer cada parte de ti. A veces quisiera encontrar una palabra nueva, una que fuera más grande que todas las que conocemos, una que pudiera guardar cada abrazo que todavía te debo, cada momento que imagino a tu lado y cada sentimiento que aparece cuando pienso en nuestro futuro. Pero como todavía no existe una palabra así, tendré que conformarme con repetirte lo mucho que te amo y demostrarte que no lo digo por costumbre. Mil veces te diré que te amo, y mil veces más intentaré hacerte sentir que esas palabras son apenas una pequeña parte de todo lo que llevo dentro. ❤️</p>
+      </div>
+
+      <!-- POEMA 18 -->
+      <div class="page poema">
+        <h2>XVIII. El mejor regalo es tu amor</h2>
+        <p>Esta Navidad podría recibir miles de regalos, encontrar sorpresas bajo el árbol o tener frente a mí las cosas que alguna vez deseé, pero sé que ninguno tendría el mismo valor que el cariño que encontré en ti. Porque, sin darte cuenta, te convertiste en uno de los regalos más bonitos que la vida pudo poner en mi camino. No hablo de algo que pueda envolverse con papel brillante ni de algo que se pueda guardar en una caja; hablo de tus mensajes, de tu voz, de tus sonrisas y de esa manera tan tuya de hacer que mis días sean un poquito mejores. Me encantaría que esta Navidad pudiera tenerte entre mis brazos, darte un beso bajo las luces del árbol y decirte personalmente lo feliz que me hace compartir esta historia contigo. Quizá todavía nos toque celebrar separados por unos kilómetros, pero quiero que sientas que mi cariño te acompaña incluso desde lejos. Ojalá pudiera enviarte todos los abrazos que tengo guardados y hacerte llegar un poquito de la emoción que siento al imaginar las navidades que todavía nos esperan. No necesito que esta fecha sea perfecta ni que todo salga como lo imaginamos; me basta con saber que estás en mi vida y que podemos seguir construyendo algo bonito. Porque entre todas las cosas que podría pedirle a la Navidad, hay una que ya recibí y que no cambiaría por nada: tu amor. ❤️</p>
+      </div>
+
+      <!-- POEMA 19 -->
+      <div class="page poema">
+        <h2>XIX. Mi estrella, ilumina mi oscuridad</h2>
+        <p>A veces la noche parece demasiado grande y la oscuridad consigue hacer que hasta los pensamientos más pequeños pesen un poquito más. Pero entonces pienso en ti, en tu sonrisa, en tu voz y en esa luz tan especial que llevas contigo, y de alguna manera todo parece menos difícil. Eres como una estrella que no necesita estar cerca para hacerse notar, una pequeña claridad que atraviesa incluso las noches más largas. No quiero que pienses que tienes que brillar siempre, que debes estar bien o que tienes la obligación de iluminar mis días; también quiero conocer tus noches oscuras y acompañarte cuando seas tú quien necesite un poco de luz. Quiero abrazarte cuando estés cansada, acariciarte el cabello y recordarte que no tienes que esconder tus tristezas para que pueda quererte. Me gustaría que, cuando el mundo se vuelva demasiado pesado, pudieras encontrar en mis brazos un lugar donde descansar sin miedo. Y mientras la distancia siga separándonos, intentaré acercarme a ti con cada palabra, cada mensaje y cada pequeño gesto de cariño que pueda ofrecerte. Porque no quiero ser solamente alguien que admira tu luz desde lejos; quiero ser quien también te cuide cuando sientas que la tuya se está apagando. Brilla, mi estrella, incluso en tus noches más oscuras; y cuando te falten fuerzas, déjame abrazarte con toda la luz de mi amor. 🌟💙</p>
+      </div>
+
+      <!-- FINAL -->
+      <div class="page final">
+        <h2>Hasta que la distancia nos devuelva los abrazos</h2>
+        <p>Este libro es solo un pedacito de todo lo que siento por ti.<br><br>Gracias por existir, por dejarme quererte y por ser mi lugar favorito en el mundo.<br><br>Te amo, Mi Sara.</p>
+        <p class="firma">— Jahir 💙</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONTROLES -->
+  <div class="controls">
+    <button id="prev" disabled>← Anterior</button>
+    <span class="contador" id="contador">1 / 22</span>
+    <button id="next">Siguiente →</button>
+  </div>
+
+<script>
+  const pages = document.querySelectorAll('.page');
+  let current = 0;
+
+  pages.forEach((p, i) => { if (i !== 0) p.classList.add('turned'); });
+
+  function render() {
+    pages.forEach((p, i) => {
+      if (i <= current) p.classList.remove('turned');
+      else p.classList.add('turned');
+    });
+    document.getElementById('prev').disabled = current === 0;
+    document.getElementById('next').disabled = current === pages.length - 1;
+    document.getElementById('contador').textContent = (current + 1) + ' / ' + pages.length;
+  }
+
+  document.getElementById('next').onclick = () => {
+    if (current < pages.length - 1) { current++; render(); }
+  };
+  document.getElementById('prev').onclick = () => {
+    if (current > 0) { current--; render(); }
+  };
+
+  document.querySelectorAll('.indice li').forEach(li => {
+    li.onclick = () => {
+      current = parseInt(li.dataset.go);
+      render();
+    };
+  });
+
+  for (let i = 0; i < 16; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = ['💙','💗','🤍','✨'][Math.floor(Math.random()*4)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDuration = (9 + Math.random() * 11) + 's';
+    h.style.animationDelay = (Math.random() * 12) + 's';
+    h.style.fontSize = (14 + Math.random() * 18) + 'px';
+    document.body.appendChild(h);
+  }
+
+  render();
+</script>
+</body>
+</html>
